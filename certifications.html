@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Certifications — Joshua Nyandwaki</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* ===== Certification rows (accordion) ===== */
+      .cert-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        border-top: none;
+      }
+
+      .cert-row {
+        border: 1px solid var(--hairline);
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--paper-raised);
+      }
+
+      .cert-row-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem 1.4rem;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        color: inherit;
+        font-family: var(--font-body);
+      }
+
+      .cert-row-title h3 {
+        margin: 0 0 0.25rem 0;
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        color: var(--ink);
+      }
+
+      .cert-row-sub {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--graphite);
+      }
+
+      .cert-row-toggle {
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 1px solid var(--hairline);
+        color: var(--ink);
+        font-size: 1.2rem;
+        line-height: 1;
+        transition: transform 0.25s ease;
+      }
+
+      .cert-row[data-open="true"] .cert-row-toggle {
+        transform: rotate(45deg);
+        border-color: var(--blueline);
+        color: var(--blueline);
+      }
+
+      .cert-row-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.3s ease;
+      }
+
+      .cert-row[data-open="true"] .cert-row-panel {
+        grid-template-rows: 1fr;
+      }
+
+      .cert-row-panel-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      .cert-row-panel-inner-content {
+        border-top: 1px solid var(--hairline);
+        padding: 1.4rem;
+        max-height: 75vh;
+        overflow-y: auto;
+      }
+
+      .cert-row-panel-inner-content h4 {
+        margin: 0 0 0.4rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--graphite);
+      }
+
+      .cert-row-panel-inner-content > p {
+        margin: 0 0 1.2rem 0;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+
+      /* Scrollable image gallery — add as many .cert-gallery-item blocks as you like */
+      .cert-gallery {
+        margin-bottom: 1.2rem;
+      }
+
+      .cert-gallery-track {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .cert-gallery-track::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .cert-gallery-track::-webkit-scrollbar-thumb {
+        background: var(--hairline);
+        border-radius: 3px;
+      }
+
+      .cert-gallery-item {
+        flex: 0 0 auto;
+        width: 220px;
+        aspect-ratio: 4 / 3;
+        border: 1px solid var(--hairline);
+        overflow: hidden;
+        background: var(--paper);
+        scroll-snap-align: start;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cert-gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .cert-gallery-item.no-image::before {
+        content: "Add photo";
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--graphite);
+      }
+
+      .cert-gallery-item.no-image img {
+        display: none;
+      }
+
+      .cert-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .cert-actions button {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        padding: 0.55rem 0.9rem;
+        border-radius: 2px;
+        border: 1px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .cert-actions button:hover {
+        border-color: var(--blueline);
+        color: var(--blueline);
+      }
+
+      .cert-actions button[data-copy-link].is-copied {
+        border-color: var(--safety);
+        color: var(--safety);
+      }
+
+      /* ===== PDF modal (opens over the current page, same as Projects) ===== */
+      .pdf-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: none;
+      }
+
+      .pdf-modal[aria-hidden="false"] {
+        display: block;
+      }
+
+      .pdf-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 23, 26, 0.55);
+        backdrop-filter: blur(2px);
+      }
+
+      .pdf-modal-panel {
+        position: relative;
+        margin: 3vh auto;
+        width: min(900px, 92vw);
+        height: 90vh;
+        background: var(--paper-raised);
+        border-radius: 2px;
+        border: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(20, 23, 26, 0.25);
+      }
+
+      .pdf-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.2rem;
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--ink);
+      }
+
+      .pdf-modal-close {
+        background: transparent;
+        border: none;
+        color: var(--ink);
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .pdf-modal-close:hover {
+        color: var(--safety);
+      }
+
+      .pdf-modal-frame {
+        flex: 1 1 auto;
+        width: 100%;
+        border: none;
+        background: #fff;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ NAV ============ -->
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a href="index.html#top" class="nav-brand"></a>
+        <nav class="nav-links" id="navLinks">
+          <a href="index.html#about">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="certifications.html">Certifications</a>
+          <a href="awards.html">Awards</a>
+          <a href="education.html">Education</a>
+          <a href="leadership.html">Leadership</a>
+          <a href="skills.html">Skills</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ PAGE HEADER ============ -->
+    <div class="page-header">
+      <p class="section-label"></p>
+      <h1>Certifications</h1>
+    </div>
+    <!--<div class="dim-divider" aria-hidden="true"><span></span></div>-->
+    <!-- ============ CERTIFICATIONS ============ -->
+    <section class="section">
+      <div class="cert-list">
+        <!-- Certification 1 -->
+        <article class="cert-row" data-open="false" id="cert-siemens-smscp">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>
+                Siemens Mechatronic Systems Certification Program (SMSCP)
+                Assistant
+              </h3>
+              <span class="cert-row-sub">Siemens · Issued Sep 2025</span>
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in analyzing and troubleshooting
+                  integrated mechatronic systems, with demonstrated knowledge of
+                  mechanical systems, electrical systems, sensors, actuators,
+                  control systems, and industrial automation.
+                </p>
+
+                <!-- Scrollable photo gallery — add more .cert-gallery-item blocks for more photos -->
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/sie.jpg"
+                        alt="Siemens SMSCP certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/siemens-smscp-2.jpg"
+                        alt="Siemens SMSCP certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img src="images/siemens-smscp-3.jpg" alt="Siemens SMSCP certificate photo 3" />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Siemens Mechatronics Certification.pdf"
+                    data-pdf-title="Siemens SMSCP Assistant — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 2 -->
+        <article class="cert-row" data-open="false" id="cert-zenon-11">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Zenon Certificate | Zenon 11</h3>
+              <span class="cert-row-sub">COPA-DATA · Issued 2025</span>
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in developing and managing industrial
+                  SCADA and HMI applications, including visualization, process
+                  monitoring, alarm management, data acquisition, and operator
+                  control.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/zenon-11-1.jpg"
+                        alt="Zenon 11 certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/zenon-11-2.jpg"
+                        alt="Zenon 11 certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/zenon-11-3.jpg"
+                        alt="Zenon 11 certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/zenon_11.pdf"
+                    data-pdf-title="Zenon 11 — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <!-- Certification 0 -->
+        <article class="cert-row" data-open="false" id="cert-siemens-tia">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>
+                Industrial Automation & PLC Programming Certification — Siemens
+                TIA Portal
+              </h3>
+              <span class="cert-row-sub">Siemens · Issued Jul 2026</span>
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in developing, configuring, programming,
+                  and troubleshooting industrial automation systems using PLCs,
+                  HMIs, and integrated control technologies.
+                </p>
+
+                <!-- Scrollable photo gallery — add more .cert-gallery-item blocks for more photos -->
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/sie.jpg"
+                        alt="Siemens SMSCP certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/siemens-smscp-2.jpg"
+                        alt="Siemens SMSCP certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img src="images/siemens-smscp-3.jpg" alt="Siemens SMSCP certificate photo 3" />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/TIA Portal.pdf"
+                    data-pdf-title="Siemens Tia Portal — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 0 -->
+        <article class="cert-row" data-open="false" id="cert-siemens-sirius">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>
+                Motor Control & Industrial Switching Certification — Siemens
+                SIRIUS 3RM1
+              </h3>
+              <span class="cert-row-sub">Siemens · Issued Jul 2026</span>
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in the application, configuration, and
+                  operation of compact motor starters for industrial motor
+                  control, including motor switching, protection, and control
+                  functions.
+                </p>
+
+                <!-- Scrollable photo gallery — add more .cert-gallery-item blocks for more photos -->
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/sie.jpg"
+                        alt="Siemens SMSCP certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/siemens-smscp-2.jpg"
+                        alt="Siemens SMSCP certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img src="images/siemens-smscp-3.jpg" alt="Siemens SMSCP certificate photo 3" />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/SIRIUS 3RM1 motor starters.pdf"
+                    data-pdf-title="Motor Starters — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 0 -->
+        <article class="cert-row" data-open="false" id="cert-siemens-sirius3rw">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>
+                Soft Starter & Motor Control Certification — Siemens SIRIUS 3RW
+              </h3>
+              <span class="cert-row-sub">Siemens · Issued Jul 2026</span>
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies knowledge of soft-starting technology for industrial
+                  motors, including soft starter configuration, controlled motor
+                  starting and stopping, motor protection, and the fundamentals
+                  of reducing mechanical and electrical stresses during motor
+                  operation.
+                </p>
+
+                <!-- Scrollable photo gallery — add more .cert-gallery-item blocks for more photos -->
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/sie.jpg"
+                        alt="Siemens SMSCP certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/siemens-smscp-2.jpg"
+                        alt="Siemens SMSCP certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img src="images/siemens-smscp-3.jpg" alt="Siemens SMSCP certificate photo 3" />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Softstart.pdf"
+                    data-pdf-title="Motor Starters — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 3 -->
+        <article class="cert-row" data-open="false" id="cert-e-mobility">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>E-mobility</h3>
+              <span class="cert-row-sub">WTS Foundation · Issued Mar 2026</span>
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies knowledge of electric mobility technologies,
+                  including electric vehicle systems, energy storage, charging
+                  infrastructure, electric powertrains, and the fundamentals of
+                  vehicle electrification.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/E-Mobility.pdf"
+                    data-pdf-title="E-mobility — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 4 -->
+        <article class="cert-row" data-open="false" id="zoho-sheets">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Spreadsheet Applications Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in creating, managing, analyzing, and
+                  presenting data using spreadsheet-based applications
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Zoho+Sheets-certificate.pdf"
+                    data-pdf-title="Zoho Sheets — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 5 -->
+        <article class="cert-row" data-open="false" id="zoho-expense">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Expense Management Applications Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in recording, tracking, managing, and
+                  reporting organizational expenses using digital expense
+                  management applications.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Zoho+Expense-certificate.pdf"
+                    data-pdf-title="Zoho Expense — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 6 -->
+        <article class="cert-row" data-open="false" id="zoho-present">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Presentation Applications Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in designing, organizing, and delivering
+                  professional presentations using presentation-based
+                  applications.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="Cert/Zoho+Show-certificate.pdf"
+                    data-pdf-title="Zoho Show — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 7 -->
+        <article class="cert-row" data-open="false" id="zoho-forms">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Digital Forms & Data Collection Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in designing digital forms, collecting
+                  structured information, managing responses, and organizing
+                  data for efficient information processing.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Zoho+Forms-certificate.pdf"
+                    data-pdf-title="Zoho Forms — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 8 -->
+        <article class="cert-row" data-open="false" id="zoho-survey">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Survey & Data Collection Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in designing surveys, collecting and
+                  managing responses, and analyzing feedback using digital
+                  survey and data-collection platforms.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Zoho+Survey-certificate.pdf"
+                    data-pdf-title="Zoho Survey — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 9 -->
+        <article class="cert-row" data-open="false" id="zoho-writter">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Word Processing & Document Management Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in creating, formatting, editing,
+                  collaborating on, and managing professional documents using
+                  word-processing applications.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Zoho+Writter-certificate.pdf"
+                    data-pdf-title="Zoho Writter — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Certification 10 -->
+        <article class="cert-row" data-open="false" id="zoho-connect">
+          <button class="cert-row-header" aria-expanded="false" data-row-toggle>
+            <span class="cert-row-title">
+              <h3>Workplace Collaboration & Communication Certification</h3>
+              <span class="cert-row-sub"
+                >Mediacent Interactive · Issued Sep 2025</span
+              >
+            </span>
+            <span class="cert-row-toggle">+</span>
+          </button>
+          <div class="cert-row-panel">
+            <div class="cert-row-panel-inner">
+              <div class="cert-row-panel-inner-content">
+                <h4>Summary</h4>
+                <p>
+                  Certifies proficiency in facilitating team collaboration,
+                  information sharing, communication, and coordinated workflows
+                  using digital workplace platforms.
+                </p>
+
+                <!--<div class="cert-gallery">
+                  <div class="cert-gallery-track">
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-1.jpg"
+                        alt="E-mobility certificate photo 1"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-2.jpg"
+                        alt="E-mobility certificate photo 2"
+                      />
+                    </div>
+                    <div class="cert-gallery-item no-image">
+                      <img
+                        src="images/e-mobility-3.jpg"
+                        alt="E-mobility certificate photo 3"
+                      />
+                    </div>
+                  </div>
+                </div>-->
+
+                <div class="cert-actions">
+                  <button
+                    type="button"
+                    data-pdf-trigger
+                    data-pdf="cert/Zoho+Connect+-certificate.pdf"
+                    data-pdf-title="Zoho Connect — Certificate"
+                  >
+                    View certificate PDF
+                  </button>
+                  <button type="button" data-copy-link>
+                    Copy link to this certification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PDF MODAL (opens on top of this page) ============ -->
+    <div class="pdf-modal" id="pdfModal" aria-hidden="true">
+      <div class="pdf-modal-backdrop" data-pdf-close></div>
+      <div
+        class="pdf-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdfModalTitle"
+      >
+        <div class="pdf-modal-header">
+          <span id="pdfModalTitle">Certificate</span>
+          <button
+            type="button"
+            class="pdf-modal-close"
+            data-pdf-close
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+        <iframe
+          id="pdfModalFrame"
+          class="pdf-modal-frame"
+          src=""
+          title="Certificate PDF"
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- ============ CONTACT / FOOTER ============ -->
+    <footer class="footer" id="contact">
+      <div class="footer-inner">
+        <h2>Let's talk.</h2>
+        <p>Open to work, new roles, and collaboration.</p>
+        <div class="footer-links">
+          <a href="mailto:you@example.com">nyandwakijoshua2@gmail.com</a>
+          <a
+            href="https://www.linkedin.com/in/joshuanyandwaki/"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn ↗</a
+          >
+          <a href="https://github.com/Oteano" target="_blank" rel="noopener"
+            >GitHub ↗</a
+          >
+          <a href="Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a>
+        </div>
+        <p class="footer-meta"></p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+      // ---- Certification row accordion (with shareable deep links) ----
+      function openCert(row, { scroll = false } = {}) {
+        const btn = row.querySelector("[data-row-toggle]");
+        row.setAttribute("data-open", "true");
+        btn.setAttribute("aria-expanded", "true");
+        history.replaceState(null, "", "#" + row.id);
+        if (scroll) {
+          requestAnimationFrame(() => {
+            row.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+      }
+
+      function closeCert(row) {
+        const btn = row.querySelector("[data-row-toggle]");
+        row.setAttribute("data-open", "false");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      document.querySelectorAll("[data-row-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = btn.closest(".cert-row");
+          const isOpen = row.getAttribute("data-open") === "true";
+          if (isOpen) {
+            closeCert(row);
+            if (location.hash === "#" + row.id) {
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+            }
+          } else {
+            openCert(row);
+          }
+        });
+      });
+
+      // ---- Fallback styling for gallery photos / thumbnails that aren't uploaded yet ----
+      document.querySelectorAll(".cert-gallery-item img").forEach((img) => {
+        img.addEventListener("error", () => {
+          img.closest(".cert-gallery-item").classList.add("no-image");
+        });
+        img.addEventListener("load", () => {
+          img.closest(".cert-gallery-item").classList.remove("no-image");
+        });
+      });
+
+      // ---- Copy a direct link to a specific certification (for pasting in a CV) ----
+      document.querySelectorAll("[data-copy-link]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest(".cert-row");
+          const url = location.origin + location.pathname + "#" + row.id;
+          try {
+            await navigator.clipboard.writeText(url);
+          } catch (e) {
+            window.prompt("Copy this link:", url);
+            return;
+          }
+          const original = btn.textContent;
+          btn.textContent = "Link copied ✓";
+          btn.classList.add("is-copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("is-copied");
+          }, 1800);
+        });
+      });
+
+      // ---- PDF certificate modal (opens on top of the current page) ----
+      const pdfModal = document.getElementById("pdfModal");
+      const pdfFrame = document.getElementById("pdfModalFrame");
+      const pdfTitle = document.getElementById("pdfModalTitle");
+      let lastFocused = null;
+
+      function openPdfModal(src, title) {
+        lastFocused = document.activeElement;
+        // #view=Fit tells the browser's built-in PDF viewer to open fit-to-page
+        pdfFrame.src = encodeURI(src) + "#view=Fit";
+        pdfTitle.textContent = title || "Certificate";
+        pdfModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closePdfModal() {
+        pdfModal.setAttribute("aria-hidden", "true");
+        pdfFrame.src = "";
+        document.body.style.overflow = "";
+        if (lastFocused) lastFocused.focus();
+      }
+
+      document.querySelectorAll("[data-pdf-trigger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const src = btn.getAttribute("data-pdf");
+          const title = btn.getAttribute("data-pdf-title");
+          openPdfModal(src, title);
+        });
+      });
+
+      document.querySelectorAll("[data-pdf-close]").forEach((el) => {
+        el.addEventListener("click", closePdfModal);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          pdfModal.getAttribute("aria-hidden") === "false"
+        ) {
+          closePdfModal();
+        }
+      });
+
+      // ---- Open the right certification automatically when the page loads via a deep link ----
+      function openFromHash() {
+        const id = location.hash.slice(1);
+        if (!id) return;
+        const row = document.getElementById(id);
+        if (row && row.classList.contains("cert-row")) {
+          openCert(row, { scroll: true });
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", openFromHash);
+      window.addEventListener("hashchange", openFromHash);
+    </script>
+  </body>
+</html>

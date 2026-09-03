@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* ===== Project rows (accordion) ===== */
+      .project-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .project-row {
+        border: 1px solid var(--hairline);
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--paper-raised);
+      }
+
+      .project-row-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem 1.4rem;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        color: inherit;
+        font-family: var(--font-body);
+      }
+
+      .project-row[data-open="true"] .project-row-header {
+        display: none;
+      }
+
+      .project-row-title h3 {
+        margin: 0 0 0.25rem 0;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        color: var(--ink);
+      }
+
+      .project-row-sub {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--graphite);
+      }
+
+      .project-row-toggle {
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 1px solid var(--hairline);
+        color: var(--ink);
+        font-size: 1.2rem;
+        line-height: 1;
+        transition: transform 0.25s ease;
+      }
+
+      .project-row-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.3s ease;
+      }
+
+      .project-row[data-open="true"] .project-row-panel {
+        grid-template-rows: 1fr;
+      }
+
+      .project-row-panel-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      /* ===== Expanded card content (matches reference layout) ===== */
+      .project-row-panel-inner-content {
+        padding: 1.6rem 1.4rem;
+        display: grid;
+        grid-template-columns: 1fr 40px 1fr;
+        align-items: start;
+        gap: 1.5rem;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      @media (max-width: 720px) {
+        .project-row-panel-inner-content {
+          grid-template-columns: 1fr;
+        }
+        .project-panel-close {
+          justify-self: flex-end;
+          order: -1;
+        }
+      }
+
+      .project-details {
+         min-width: 0;
+       }
+
+      .project-details h3 {
+        margin: 0 0 0.3rem 0;
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        color: var(--ink);
+      }
+
+      .project-details .project-meta {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.2rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        color: var(--graphite);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .project-details h4 {
+        margin: 0 0 0.5rem 0;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--graphite);
+      }
+
+      .project-details p {
+        margin: 0;
+        line-height: 1.6;
+        color: var(--ink);
+      }
+
+      /* Center close button, floating in the gutter between the two columns */
+      .project-panel-close {
+        align-self: center;
+        justify-self: center;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 1px solid var(--blueline);
+        color: var(--blueline);
+        background: transparent;
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .project-panel-close:hover {
+        background: var(--blueline);
+        color: var(--paper);
+      }
+
+      .project-images {
+         min-width: 0;
+       }
+
+      .project-images h4 {
+        margin: 0 0 0.6rem 0;
+        padding-top: 0.6rem;
+        border-top: 1px solid var(--hairline);
+        font-family: var(--font-display);
+        font-size: 1rem;
+        color: var(--ink);
+      }
+
+      .project-images-strip {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 0.6rem;
+        scrollbar-width: thin;
+      }
+
+      .project-images-strip::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .project-images-strip::-webkit-scrollbar-thumb {
+        background: var(--hairline);
+        border-radius: 3px;
+      }
+
+      .project-images-strip::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .project-media {
+        flex: 0 0 calc(50% - 0.5rem);
+        min-width: 140px;
+        border: 1px solid var(--hairline);
+        overflow: hidden;
+        background: var(--paper);
+        aspect-ratio: 4 / 3.4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-in;
+        transition: border-color 0.2s ease;
+      }
+
+      .project-media:not(.no-image):hover {
+        border-color: var(--blueline);
+      }
+
+      .project-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .project-media.no-image {
+        cursor: default;
+      }
+
+      .project-media.no-image::before {
+        content: "Add photo";
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--graphite);
+      }
+
+      .project-media.no-image img {
+        display: none;
+      }
+
+      .project-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1.2rem;
+      }
+
+      .project-actions a,
+      .project-actions button {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+        border-radius: 2px;
+        border: 1px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .project-actions a:hover,
+      .project-actions button:hover {
+        border-color: var(--blueline);
+        color: var(--blueline);
+      }
+
+      .project-actions button[data-copy-link].is-copied {
+        border-color: var(--safety);
+        color: var(--safety);
+      }
+
+      /* ===== PDF modal (opens over the current page) ===== */
+      .proof-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: none;
+      }
+
+      .proof-modal[aria-hidden="false"] {
+        display: block;
+      }
+
+      .proof-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 23, 26, 0.55);
+        backdrop-filter: blur(2px);
+      }
+
+      .proof-modal-panel {
+        position: relative;
+        margin: 3vh auto;
+        width: min(900px, 92vw);
+        height: 90vh;
+        background: var(--paper-raised);
+        border-radius: 2px;
+        border: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(20, 23, 26, 0.25);
+      }
+
+      .proof-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.2rem;
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--ink);
+      }
+
+      .proof-modal-close {
+        background: transparent;
+        border: none;
+        color: var(--ink);
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .proof-modal-close:hover {
+        color: var(--safety);
+      }
+
+      .proof-modal-body {
+        flex: 1 1 auto;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .proof-frame {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: #fff;
+      }
+
+      .proof-image-wrap {
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background: var(--paper);
+        display: flex;
+        justify-content: center;
+        position: relative;
+      }
+
+      .proof-image-wrap img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .proof-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--hairline);
+        background: var(--paper-raised);
+        color: var(--ink);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(20, 23, 26, 0.18);
+      }
+
+      .proof-nav:hover {
+        border-color: var(--blueline);
+        color: var(--blueline);
+      }
+
+      .proof-nav-prev {
+        left: 14px;
+      }
+
+      .proof-nav-next {
+        right: 14px;
+      }
+
+      .proof-nav[hidden] {
+        display: none;
+      }
+
+      .proof-counter {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--paper);
+        background: rgba(20, 23, 26, 0.65);
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+      }
+
+      .proof-counter[hidden] {
+        display: none;
+      }
+
+      /* Footer "Resume (PDF)" now opens the proof modal, so it's a button
+         styled to look identical to the other footer links */
+      .footer-link-btn {
+        color: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 0.95rem;
+        border: none;
+        border-bottom: 1px solid var(--graphite);
+        background: transparent;
+        padding: 0 0 2px;
+        cursor: pointer;
+      }
+      .footer-link-btn:hover {
+        border-color: var(--paper);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ NAV ============ -->
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a href="index.html#top" class="nav-brand"></a>
+        <nav class="nav-links" id="navLinks">
+          <a href="index.html#about">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="certifications.html">Certifications</a>
+          <a href="awards.html">Awards</a>
+          <a href="education.html">Education</a>
+          <a href="leadership.html">Leadership</a>
+          <a href="skills.html">Skills</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ PAGE HEADER ============ -->
+    <div class="page-header">
+      <p class="section-label"></p>
+      <h1>Projects</h1>
+      <p>
+        A selection of my engineering works — solved problems, roles, tools, and
+        outcome for each.
+      </p>
+    </div>
+
+    <!--<div class="dim-divider" aria-hidden="true"><span></span></div>-->
+
+    <!-- ============ PROJECTS ============ -->
+    <section class="section">
+      <div class="project-list">
+        <!-- Project 1 -->
+        <article
+          class="project-row"
+          data-open="false"
+          id="project-abb-acs150-vfd"
+        >
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>ABB ACS150 VFD Installation & Commissioning</h3>
+              <span class="project-row-sub">Field Automation Engineer</span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>ABB ACS150 VFD Installation & Commissioning</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Field Automation Engineer.</li>
+                    <li>
+                      <h4>Skills demonstrated:</h4>Motor Control,Electrical Wiring,
+                      3-Wire Control, Drive Parameterization, Commissioning,
+                      Fault Finding, Functional Testing
+                    </li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>
+                    Installed and commissioned an ABB ACS150 VFD for motor
+                    control, from power and control wiring through to parameter
+                    configuration and functional testing. Configured 3-wire
+                    start/stop control using the VFD's digital inputs and tested
+                    local and remote operation. During commissioning, I
+                    troubleshot the external control circuit and verified the
+                    digital inputs, command signals, and motor response to
+                    ensure the system operated as intended.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <!-- Replace src with the project photo, e.g. images/ros-arm.jpg -->
+                    <div class="project-media">
+                      <img src="images/Ecocan1.jpeg" alt="ABB VFD img 1" />
+                    </div>
+                    <div class="project-media">
+                      <img src="images/Ecocan2.jpeg" alt="ABB VFD img 2" />
+                    </div>
+                  </div>
+                  <div class="project-actions">
+                    <!-- Replace data-proof with the path to this project's report -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="reports/abb-acs150-report.pdf"
+                      data-proof-title="ABB ACS150 VFD Installation & Commissioning — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/shorts/ZFozy6KnTrQ"
+                      data-proof-title="ABB ACS150 VFD Installation & Commissioning — Video"
+                    >
+                      Watch video
+                    </button>
+                    <!--<a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="project-row" data-open="false" id="project-ros-arm">
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>AI ROS based Robotic arm</h3>
+              <span class="project-row-sub">Robotics Research Engineer</span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>AI ROS based Robotic arm</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Robotics Research Engineer.</li>
+                    <li><h4>Tools:</h4>SolidWorks, Arduino, OpenCV, ROS</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>
+                    Designed and developed a 6-DOF ROS 2 robotic arm that
+                    autonomously sorts objects by shape and color using computer
+                    vision and machine learning. The system leveraged an NVIDIA
+                    Jetson Nano for real-time AI inference, integrated AX-12A
+                    Dynamixel servos for precise manipulation, and utilized
+                    modular ROS 2 nodes for perception, motion control, and
+                    actuation, demonstrating the seamless integration of
+                    robotics, embedded systems, and intelligent automation.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <!-- Replace src with the project photo, e.g. images/ros-arm.jpg -->
+                    <div class="project-media">
+                      <img
+                        src="images/Perception2.JPG"
+                        alt="AI ROS based Robotic arm"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Perception1.jpg"
+                        alt="AI ROS based Robotic arm"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Perception3.png"
+                        alt="AI ROS based Robotic arm"
+                      />
+                      <div class="project-media no-image">
+                        <img
+                          src="images/Perception4.jpg"
+                          alt="AI ROS based Robotic arm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="project-actions">
+                    <!-- Replace data-proof with the path to this project's report -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="reports/ros-arm-report.pdf"
+                      data-proof-title="AI ROS based Robotic arm — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://youtu.be/IL3de_CG5t0"
+                      data-proof-title="AI ROS based Robotic arm — Video"
+                    >
+                      Watch video
+                    </button>
+                    <!--<a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project Leaf Tobacco-->
+        <article
+          class="project-row"
+          data-open="false"
+          id="Leaf-Tobacco-rejector"
+        >
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Package Rejector Unit</h3>
+              <span class="project-row-sub">Field Service Automation Engineer.</span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Package Rejector Units</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Field Service Automation Engineer.</li>
+                    <li>
+                      <h4>Skills demonstrated:</h4>
+                      Industrial Automation &
+                      Controls,Pneumatic Systems,Electrical
+                      Troubleshooting,Commissioning & System Optimization
+                    </li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>
+                    Troubleshot and commissioned an encoder-synchronized
+                    pneumatic rejection system used for automated package
+                    inspection and rejection. Investigated the interaction
+                    between the SICPA inspection controller, encoder feedback,
+                    24 VDC control signal, Festo FRL, solenoid-operated DCV, and
+                    pneumatic cylinder. Verified air pressure and actuator
+                    response, analyzed ejection timing and pulse parameters, and
+                    tested consecutive rejection cycles to resolve timing and
+                    actuation inconsistencies. Successfully restored the
+                    rejection system to reliable operation and validated
+                    performance under production conditions.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img src="images/Leaf1.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                    <div class="project-media no-image">
+                      <img src="images/Leaf2.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                    <div class="project-media no-image">
+                      <img src="images/Leaf3.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                    <div class="project-media no-image">
+                      <img src="images/Leaf4.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                    <div class="project-media no-image">
+                      <img src="images/Leaf5.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                    <div class="project-media no-image">
+                      <img src="images/Leaf6.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                    <div class="project-media no-image">
+                      <img src="images/Leaf7.jpeg" alt="Leaf Tobacco" />
+                    </div>
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/LEAF TOBACCO LINE 1 REJECTOR SERVICE & REPAIR REPORT.pdf"
+                      data-proof-title="LEAF TOBACCO LINE 1 REJECTOR — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Leaf_Tobacco_Pneuma_Intra_Rejection_System (2).pdf"
+                      data-proof-title="LEAF TOBACCO LINE 1 REJECTOR — Report"
+                    >
+                      View Electrical Drawing
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://youtube.com/shorts/CXIxAVyphDw"
+                      data-proof-title="Package Rejection Unit — Video"
+                    >
+                      Watch video
+                    <!--</button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project ISM 4-->
+        <article
+          class="project-row"
+          data-open="false"
+          id="Modern-Slaughter-house"
+        >
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Modern Slaughterhouse </h3>
+              <span class="project-row-sub">Electrical & Automation Engineer </span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Modern Slaughterhouse </h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Electrical & Automation Engineer.</li>
+                    <li>
+                      <h4>Skills demonstrated:</h4>Industrial Electrical Installation, Motor & VFD Systems, Industrial Automation & Control, Troubleshooting & Commissioning.
+                    </li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>Executed electrical installation, machine integration, troubleshooting, and commissioning activities across multiple slaughterhouse production systems. Work included terminating and connecting three-phase power supplies, industrial plugs and sockets, motor control panels, pendant control stations, PLC-controlled machinery, VFD-driven conveyors, and low-voltage control circuits. Commissioned and functionally tested equipment including the killer box, cattle hoists, conveyors, hook dropper, brisket and beef splitting saws, compressor, and associated auxiliary systems. Diagnosed and resolved a VFD overcurrent fault, defective control relay, and faulty motor-brake rectifier, while configuring motor/VFD parameters and validating machine sequences and operational performance.</p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <!-- Replace src with the project photo, e.g. images/ros-arm.jpg -->
+                    <div class="project-media">
+                      <img src="images/Rumuruti1.jpg" alt="Rumuruti1" />
+                    </div>
+                    <div class="project-media">
+                      <img src="images/Rumuruti2.jpg" alt="Rumuruti2" />
+                    </div>
+                    <div class="project-media">
+                      <img src="images/Rumuruti3.jpg" alt="Rumuruti3" />
+                    </div>
+                    <div class="project-media">
+                      <img src="images/Rumuruti4.jpg" alt="ABB VFD img 2" />
+                    </div>
+
+                    <div class="project-media">
+                      <img src="images/Rumuruti5.jpg" alt="ABB VFD img 2" />
+                    </div>
+
+                    <div class="project-media">
+                      <img src="images/Rumuruti6.jpg" alt="ABB VFD img 2" />
+                    </div>
+
+                    <div class="project-media">
+                      <img src="images/Rumuruti7.jpg" alt="ABB VFD img 2" />
+                    </div>
+
+                      <div class="project-media">
+                      <img src="images/Rumuruti8.jpg" alt="ABB VFD img 2" />
+                    </div>
+
+                    <div class="project-media">
+                      <img src="images/Rumuruti9.jpg" alt="ABB VFD img 2" />
+                    </div>
+
+                    <div class="project-media">
+                      <img src="images/Rumuruti10.png" alt="ABB VFD img 2" />
+                    </div>
+
+                  </div>
+                  <div class="project-actions">
+                    <!-- Replace data-proof with the path to this project's report -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/ational-Rumuruti_Abattoir-Site.pdf"
+                      data-proof-title="Modern Slaughterhouse  — Report"
+                    >
+                      View PDF report1
+                    </button>
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Synkron_International-Rumuruti_Abattoir-Site_Report-05052025.pdf"
+                      data-proof-title="Modern Slaughterhouse  — Report"
+                    >
+                      View PDF report2
+                    </button>
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Synkron_International-Rumuruti_Abattoir-Site_Report-Electrical_Works-09052025.pdf"
+                      data-proof-title="Modern Slaughterhouse  — Report"
+                    >
+                      View PDF report3
+                    </button>
+
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Synkron_International-Rumuruti_Abattoir-Site_Report-Electrical_&_Mechanical_Works-29052025.pdf"
+                      data-proof-title="Modern Slaughterhouse  — Report"
+                    >
+                      View PDF report4
+                    </button>
+
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof=""
+                      data-proof-title="Modern Slaughterhouse  — Video"
+                    >
+                      Watch video
+                    <!--</button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 5 Pneumatic rejection unit design-->
+        <article
+          class="project-row"
+          data-open="false"
+          id="Pneumatic-rejection-unit"
+        >
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Pneumatic Rejector Unit</h3>
+              <span class="project-row-sub"> Mechatronic Engineer </span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Pneumatic Rejector Units</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Mechatronic Engineer.</li>
+                    <li><h4>Skills demonstrated:</h4>Engineering design,Electrical wiring,Mechanical Assembly.</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>Designed, fabricated, and commissioned a pneumatic package rejection unit for an automated production line, integrating a Festo FRL assembly, solenoid-operated directional control valve, pneumatic actuator, PLC-controlled relay interface, and package detection/rejection logic. Engineered and fabricated a protective enclosure for the pneumatic and control components to improve reliability in the industrial environment, while troubleshooting actuator response and rejection timing to synchronize the pneumatic ejection cycle with conveyor/package movement, achieving consistent and repeatable rejection of non-conforming packages.</p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/pneumatic1.jpeg"
+                        alt="Pneumatic-rejection-unit"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Pneumatic2.jpeg"
+                        alt="Pneumatic-rejection-unit"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Pneumatic3.jpeg"
+                        alt="Pneumatic-rejection-unit"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/pneumatic4.jpeg"
+                        alt="Pneumatic-rejection-unit"
+                      />
+                    </div>
+
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Mounting and Operation Manual.pdf"
+                      data-proof-title="Pneumatic-rejection-unit-pdf"
+                    >
+                      View Installation Manual
+                    </button>
+
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/FABRICATION DRAWINGS.pdf"
+                      data-proof-title="Pneumatic-rejection-unit-pdf"
+                    >
+                      View CAD design
+                    </button>
+
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://youtube.com/shorts/xyvd8jUp-Kk?feature=share"
+                      data-proof-title="Pneumatic-rejection-unit — Video"
+                    >
+                      Watch video
+                    </button>
+                    <!--<a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 6 pepsi ET300 -->
+        <article class="project-row" data-open="false" id="pepsi-ET300">
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Pepsi Motor Control Panel</h3>
+              <span class="project-row-sub">Field Service Automation Engineer </span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Pepsi Motor Control Panel</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Field Service Automation Engineer.</li>
+                    <li><h4>Skills demonstrated:</h4>Fault Diagnosis & Troubleshooting,Electrical & Control Systems Inspection,Problem Solving & Technical Assessment,PLC & Industrial Automation.</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>Conducted a site inspection to investigate a communication failure affecting a Siemens remote I/O system. Assessed the condition of the control equipment, power supply, connections, protection, and grounding to identify the source of the fault. The inspection identified physical damage to the remote I/O interface module, providing a clear basis for corrective action and system restoration.</p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/Pepsi1.jpeg"
+                        alt="pepsi-ET300"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Pepsi2.jpeg"
+                        alt="pepsi-ET300"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Pepsi3.jpeg"
+                        alt="pepsi-ET300"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Pepsi4.jpeg"
+                        alt="pepsi-ET300"
+                      />
+                    </div>
+
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/PESPSI ET200S FAULT INVESTIGATION REPORT.pdf"
+                      data-proof-title="pepsi-ET300 — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <!--<button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID"
+                      data-proof-title="Smart water meter — Video"
+                    >
+                      Watch video
+                    </button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 7 TBL Gateway -->
+        <article class="project-row" data-open="false" id="TBL-GATEWAY">
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>SMQ 990-C Gateway Installation Scoping — Tanzania Breweries Limited (Moshi Malting Plant)</h3>
+              <span class="project-row-sub">Field Service Engineer</span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>SMQ 990-C Gateway Installation Scoping — Tanzania Breweries Limited (Moshi Malting Plant)</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Field Service Engineer.</li>
+                    <li><h4>Skills demonstrated:</h4>Industrial IoT (IIoT) deployment planning & Electrical systems assessment</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>Scoped the installation of five SEMEQ SMQ 990-C IoT gateways across a malting plant (Utility Room, Kiln, Germination Rooms 1 & 2) to enable wireless condition monitoring via SEMEQ Axon VB4.4 3D vibration/temperature sensors on three compressors and two fans. Assessed gateway mounting locations for Bluetooth signal reliability, existing cable tray capacity, and power supply routing from substation and MCC rooms. Specified exact cabling requirements per gateway (shielded three-core power and shielded Ethernet, with precise run lengths from 10 m to 61 m) and identified the need for a Schmersal AZM40Z safety interlock switch. Delivered recommendations for cable penetrations, MCC cable entry plate modifications, and structural mounting provisions across all five locations, plus TIA Portal V19 licensing and staff training needs.</p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/SMQ 990 -C  GATEWAY.jpeg"
+                        alt="Gateway"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/SMQ 990 -C STRIP.jpeg"
+                        alt="Gateway"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Gateway4.jpeg"
+                        alt="Gateway"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/GATEWAY CASE.jpeg"
+                        alt="Gateway"
+                      />
+                    </div>
+
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/TBL Moshi SMQ 990 -C GATEWAY INSTALLATION SCOPING REPORT.pdf"
+                      data-proof-title="Gateway Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!--Replace data-proof with this project's YouTube link 
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID"
+                      data-proof-title="Smart water meter — Video"
+                    >
+                      Watch video
+                    </button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+<!-- Project Guaca stationers -->
+        <article class="project-row" data-open="false" id="Guaca-stationers-machine">
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Envelope Machine Automation Scoping — Guaca Stationers Ltd</h3>
+              <span class="project-row-sub">Field Service Engineer</span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Envelope Machine Automation Scoping — Guaca Stationers Ltd</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Field Service Engineer.</li>
+                    <li><h4>Skills demonstrated:</h4>Industrial Automation,Fault Finding & Troubleshooting,System Assessment,Electrical & Control Systems</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>Conducted a full-line assessment of five industrial envelope-making machines (W+D POEM M32, M33, W+D Type 149, W+D 320 DE, Champion CF250) to evaluate the state of their counting, sensing, and actuation systems. Identified that most legacy machines lacked functional counters/sensors, while the W+D 320 DE — the most modern unit — used an Allen-Bradley PLC needing only a compatible solenoid via relay interface. Catalogued OEM components (Winkler & Dünnebier VZ 703 counters, SICK WLL12-B5281 proximity sensors, Kuhnke D53 LOO-N solenoids, Tenglong JDM99-1X counter) and produced a standardization plan covering solenoid voltage unification (24 VDC), sensor/counter signal compatibility (240 VAC counters with isolated/relay-interfaced sensor inputs), custom mounting brackets, and electrical safety isolation between low- and high-voltage circuits.</p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/Guaca1.png"
+                        alt="Guaca-Stationers"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Guaca2.png"
+                        alt="Guaca-Stationers"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Guaca3.png"
+                        alt="Guaca-Stationers"
+                      />
+                    </div>
+
+                    <!--<div class="project-media no-image">
+                      <img
+                        src="images/.jpeg"
+                        alt="Guaca-Stationers"
+                      />
+                    </div>-->
+
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Synkron-Guaca_Stationers_Ltd-Envelop Machine_Scoping-04112025.pdf"
+                      data-proof-title="Guaka-stationers — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <!--<button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID"
+                      data-proof-title="Smart water meter — Video"
+                    >
+                      Watch video
+                    </button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Akili dada generator -->
+        <article class="project-row" data-open="false" id="Akili-dada-machine">
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Generator Upgrade Scoping — Akili Dada</h3>
+              <span class="project-row-sub"> Field Service Engineer </span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Generator Upgrade Scoping — Akili Dada</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong> Field Service Engineer.</li>
+                    <li><h4>Skills demonstrated:</h4>Electrical systems assessment,Power distribution & panel analysis,Safety system specification,Technical scoping & client reporting.</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>Assessed an aging, manually-operated diesel backup generator system that was causing operational downtime due to unreliability, fuel leakage, and lack of automatic transfer capability. Evaluated the generator bay, analog control panel, electrical distribution panel (Siemens contactors, MCCBs, phase monitoring, timing relays), engine block, coolant system, and starter battery. Found the existing 20+ year old system unsuitable for continued use due to poor condition and absence of modern safety/automation features. Recommended full replacement with a 30 KVA diesel generator featuring an Automatic Transfer Switch (ATS), sound-attenuated enclosure, and upgraded cooling/fuel systems.</p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/Akili1 (1).png"
+                        alt="Akili-Dada"
+                      />
+                    </div>
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Akili2.png"
+                        alt="Akili-Dada"
+                      />
+                    </div>
+
+                    <div class="project-media no-image">
+                      <img
+                        src="images/Akili3.png"
+                        alt="Akili-Dada"
+                      />
+                    </div>
+
+                    <!--<div class="project-media no-image">
+                      <img
+                        src=".jpeg"
+                        alt=" Akili-dada"
+                      />
+                    </div>-->
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="cert/Synkron-Akili_dada_company-Generator Upgrade _Scoping-26092025.pdf (1).pdf"
+                      data-proof-title="Akili Dada — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    <!-- Replace data-proof with this project's YouTube link -->
+                    <!--<button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID"
+                      data-proof-title="Smart water meter — Video"
+                    >
+                      Watch video
+                    </button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+
+        <!-- Project 3 -->
+        <article
+          class="project-row"
+          data-open="false"
+          id="project-smart-water-meter"
+        >
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Smart Water Meter</h3>
+              <span class="project-row-sub"
+                >Embedded Systems Engineer · STM32, Arduino, KICAD</span
+              >
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>Smart water meter</h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Embedded Systems Engineer.</li>
+                    <li><strong>Tools:</strong> STM32, Arduino, KICAD.</li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>
+                    Designed and developed a smart IoT-based water metering
+                    system for real-time consumption monitoring and remote data
+                    transmission using GSM and LoRa communication. The solution
+                    featured a custom PCB integrating a flow sensor, battery
+                    management system, and display interface, with embedded
+                    firmware handling sensor calibration, data acquisition, and
+                    wireless communication. The system enabled accurate water
+                    usage tracking, leak detection, and intelligent resource
+                    management through real-time data logging and alerts.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <!--<div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/smart-water-meter.jpg"
+                        alt="Smart water meter"
+                      />
+                    </div>
+                    <div class="project-media no-image"></div>
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="reports/smart-water-meter-report.pdf"
+                      data-proof-title="Smart water meter — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    Replace data-proof with this project's YouTube link 
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID"
+                      data-proof-title="Smart water meter — Video"
+                    >
+                      Watch video
+                    </button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 4 -->
+        <article
+          class="project-row"
+          data-open="false"
+          id="project-verisens-shift-register"
+        >
+          <button
+            class="project-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="project-row-title">
+              <h3>Shift Register Integration with Veri Sens Vision System</h3>
+              <span class="project-row-sub">Automation Research Engineer</span>
+            </span>
+            <span class="project-row-toggle">+</span>
+          </button>
+          <div class="project-row-panel">
+            <div class="project-row-panel-inner">
+              <div class="project-row-panel-inner-content">
+                <div class="project-details">
+                  <h3>
+                    Shift Register Integration with Veri Sens Vision System
+                  </h3>
+                  <ul class="project-meta">
+                    <li><strong>Role:</strong>Automation Research Engineer.</li>
+                    <li><strong>Tool:</strong> Tia Portal </li>
+                  </ul>
+                  <h4>Summary</h4>
+                  <p>
+                    Designed and implemented a machine vision interface using a
+                    Baumer VeriSens smart camera and a custom shift register
+                    circuit for automated inspection and sorting. The system was
+                    integrated with PLC logic to synchronize object detection
+                    with actuator control, improving communication, timing
+                    precision, detection accuracy, and overall automation
+                    reliability.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="project-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <!--<div class="project-images">
+                  <h4>Images</h4>
+                  <div class="project-images-strip">
+                    <div class="project-media">
+                      <img
+                        src="images/verisens-shift-register.jpg"
+                        alt="Shift Register Integration with Veri Sens Vision System"
+                      />
+                    </div>
+                    <div class="project-media no-image"></div>
+                  </div>
+                  <div class="project-actions">
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="pdf"
+                      data-proof="reports/verisens-shift-register-report.pdf"
+                      data-proof-title="Shift Register + VeriSens — Report"
+                    >
+                      View PDF report
+                    </button>
+                    <button type="button" data-copy-link>
+                      Copy link to this project
+                    </button>
+                    Replace data-proof with this project's YouTube link 
+                    <button
+                      type="button"
+                      data-proof-trigger
+                      data-proof-type="video"
+                      data-proof="https://www.youtube.com/watch?v=REPLACE_WITH_VIDEO_ID"
+                      data-proof-title="Shift Register + VeriSens — Video"
+                    >
+                      Watch video
+                    </button>
+                    <a href="#" target="_blank" rel="noopener"
+                      >View writeup / repo →</a
+                    >-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PROOF MODAL (opens on top of this page) ============ -->
+    <!-- PDFs open fit-to-page via #view=Fit; images are shown in a scrollable viewer -->
+    <div class="proof-modal" id="proofModal" aria-hidden="true">
+      <div class="proof-modal-backdrop" data-proof-close></div>
+      <div
+        class="proof-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="proofModalTitle"
+      >
+        <div class="proof-modal-header">
+          <span id="proofModalTitle">Report</span>
+          <button
+            type="button"
+            class="proof-modal-close"
+            data-proof-close
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="proof-modal-body">
+          <iframe
+            id="proofFrame"
+            class="proof-frame"
+            src=""
+            title="Project report"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+          ></iframe>
+          <div
+            id="proofImageWrap"
+            class="proof-image-wrap"
+            style="display: none"
+          >
+            <img id="proofImage" src="" alt="" />
+            <button
+              type="button"
+              class="proof-nav proof-nav-prev"
+              id="proofPrev"
+              aria-label="Previous photo"
+              hidden
+            >
+              &#8249;
+            </button>
+            <button
+              type="button"
+              class="proof-nav proof-nav-next"
+              id="proofNext"
+              aria-label="Next photo"
+              hidden
+            >
+              &#8250;
+            </button>
+            <span class="proof-counter" id="proofCounter" hidden></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CONTACT / FOOTER ============ -->
+    <footer class="footer" id="contact">
+      <div class="footer-inner">
+        <h2>Let's talk.</h2>
+        <p>Open to work, new roles, and collaboration.</p>
+        <div class="footer-links">
+          <a href="mailto:you@example.com">nyandwakijoshua2@gmail.com</a>
+          <a
+            href="https://www.linkedin.com/in/joshuanyandwaki/"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn ↗</a
+          >
+          <a href="https://github.com/Oteano" target="_blank" rel="noopener"
+            >GitHub ↗</a
+          >
+          <button
+            type="button"
+            class="footer-link-btn"
+            data-proof-trigger
+            data-proof-type="pdf"
+            data-proof="Resume.pdf"
+            data-proof-title="Resume"
+          >
+            Resume (PDF) ↗
+          </button>
+        </div>
+        <p class="footer-meta"></p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+      // ---- Project row accordion (with shareable deep links) ----
+      function openProject(row, { scroll = false } = {}) {
+        const btn = row.querySelector("[data-row-toggle]");
+        row.setAttribute("data-open", "true");
+        btn.setAttribute("aria-expanded", "true");
+        history.replaceState(null, "", "#" + row.id);
+        if (scroll) {
+          // wait a tick so the panel has started expanding before scrolling
+          requestAnimationFrame(() => {
+            row.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+      }
+
+      function closeProject(row) {
+        const btn = row.querySelector("[data-row-toggle]");
+        row.setAttribute("data-open", "false");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      document.querySelectorAll("[data-row-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = btn.closest(".project-row");
+          const isOpen = row.getAttribute("data-open") === "true";
+          if (isOpen) {
+            closeProject(row);
+            // clear the hash if it points at this project
+            if (location.hash === "#" + row.id) {
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+            }
+          } else {
+            openProject(row);
+          }
+        });
+      });
+
+      // ---- Copy a direct link to a specific project (for pasting in a CV) ----
+      document.querySelectorAll("[data-copy-link]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest(".project-row");
+          const url = location.origin + location.pathname + "#" + row.id;
+          try {
+            await navigator.clipboard.writeText(url);
+          } catch (e) {
+            // clipboard API unavailable (e.g. very old browser) — fall back
+            window.prompt("Copy this link:", url);
+            return;
+          }
+          const original = btn.textContent;
+          btn.textContent = "Link copied ✓";
+          btn.classList.add("is-copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("is-copied");
+          }, 1800);
+        });
+      });
+
+      // ---- Open the right project automatically when the page loads via a deep link ----
+      function openFromHash() {
+        const id = location.hash.slice(1);
+        if (!id) return;
+        const row = document.getElementById(id);
+        if (row && row.classList.contains("project-row")) {
+          openProject(row, { scroll: true });
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", openFromHash);
+      // also handle back/forward navigation or the hash changing without a reload
+      window.addEventListener("hashchange", openFromHash);
+
+      // ---- Fallback styling when an image src doesn't exist ----
+      document.querySelectorAll(".project-media img").forEach((img) => {
+        const markLoaded = () => {
+          img.closest(".project-media").classList.remove("no-image");
+        };
+        const markMissing = () => {
+          img.closest(".project-media").classList.add("no-image");
+        };
+
+        img.addEventListener("error", markMissing);
+        img.addEventListener("load", markLoaded);
+
+        // If the browser already loaded this image from cache before this
+        // script ran, the "load" event above will never fire — check for
+        // that case directly so cached images don't stay hidden when you
+        // navigate away from the page and come back.
+        if (img.complete) {
+          if (img.naturalWidth > 0) {
+            markLoaded();
+          } else {
+            markMissing();
+          }
+        }
+      });
+
+      // ---- Project photos open in the same overlay as the PDF report, and you can browse
+      //      through every photo in that project's gallery without closing the overlay ----
+      document.querySelectorAll(".project-images-strip").forEach((strip) => {
+        const items = Array.from(strip.querySelectorAll(".project-media"));
+        items.forEach((media, index) => {
+          media.addEventListener("click", () => {
+            if (media.classList.contains("no-image")) return; // placeholder, no real photo yet
+            const row = media.closest(".project-row");
+            const rowTitle =
+              row?.querySelector(".project-row-title h3")?.textContent.trim() ||
+              "Photo";
+            const gallery = items
+              .filter((m) => !m.classList.contains("no-image"))
+              .map((m) => ({
+                src: m.querySelector("img").getAttribute("src"),
+                alt: m.querySelector("img").getAttribute("alt") || rowTitle,
+              }));
+            const startIndex = gallery.findIndex(
+              (g) => g.src === media.querySelector("img").getAttribute("src"),
+            );
+            openProofModal(
+              null,
+              rowTitle,
+              "image",
+              gallery,
+              Math.max(startIndex, 0),
+            );
+          });
+        });
+      });
+
+      // ---- Proof modal (opens on top of the current page) ----
+      // Handles PDFs (fit-to-page), videos (embedded player), and photo galleries
+      // (scrollable, with prev/next) all in the same modal.
+      const proofModal = document.getElementById("proofModal");
+      const proofFrame = document.getElementById("proofFrame");
+      const proofImageWrap = document.getElementById("proofImageWrap");
+      const proofImage = document.getElementById("proofImage");
+      const proofTitle = document.getElementById("proofModalTitle");
+      const proofPrev = document.getElementById("proofPrev");
+      const proofNext = document.getElementById("proofNext");
+      const proofCounter = document.getElementById("proofCounter");
+      let lastFocused = null;
+      let currentGallery = [];
+      let currentIndex = 0;
+
+      // Converts a normal YouTube watch/share URL into an embeddable URL.
+      // Non-YouTube links (Vimeo, direct embed URLs, etc.) are passed through unchanged.
+      function toEmbeddableVideoUrl(url) {
+        try {
+          const u = new URL(url);
+          if (u.hostname.includes("youtu.be")) {
+            const id = u.pathname.replace("/", "");
+            return `https://www.youtube.com/embed/${id}`;
+          }
+          if (u.hostname.includes("youtube.com")) {
+            const id = u.searchParams.get("v");
+            if (id) return `https://www.youtube.com/embed/${id}`;
+            if (u.pathname.startsWith("/embed/")) return url;
+            // YouTube Shorts: youtube.com/shorts/VIDEO_ID
+            if (u.pathname.startsWith("/shorts/")) {
+              const shortId = u.pathname.split("/shorts/")[1]?.split("/")[0];
+              if (shortId) return `https://www.youtube.com/embed/${shortId}`;
+            }
+          }
+        } catch (e) {
+          // not a valid absolute URL — fall through and use it as-is
+        }
+        return url;
+      }
+
+      function showGalleryImage(index) {
+        if (!currentGallery.length) return;
+        currentIndex = (index + currentGallery.length) % currentGallery.length;
+        const item = currentGallery[currentIndex];
+        proofImage.src = encodeURI(item.src);
+        proofImage.alt = item.alt || "Project photo";
+
+        const multiple = currentGallery.length > 1;
+        proofPrev.hidden = !multiple;
+        proofNext.hidden = !multiple;
+        proofCounter.hidden = !multiple;
+        if (multiple) {
+          proofCounter.textContent = `${currentIndex + 1} / ${currentGallery.length}`;
+        }
+      }
+
+      function openProofModal(src, title, type, galleryImages, startIndex) {
+        lastFocused = document.activeElement;
+        proofTitle.textContent = title || "Report";
+
+        if (type === "image") {
+          currentGallery =
+            galleryImages && galleryImages.length
+              ? galleryImages
+              : [{ src, alt: title }];
+          proofImageWrap.style.display = "flex";
+          proofFrame.style.display = "none";
+          proofFrame.src = "";
+          showGalleryImage(startIndex || 0);
+        } else if (type === "video") {
+          proofFrame.src = toEmbeddableVideoUrl(src);
+          proofFrame.style.display = "block";
+          proofImageWrap.style.display = "none";
+          proofImage.src = "";
+          currentGallery = [];
+        } else {
+          // #view=Fit tells the browser's built-in PDF viewer to open fit-to-page
+          proofFrame.src = encodeURI(src) + "#view=Fit";
+          proofFrame.style.display = "block";
+          proofImageWrap.style.display = "none";
+          proofImage.src = "";
+          currentGallery = [];
+        }
+
+        proofModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeProofModal() {
+        proofModal.setAttribute("aria-hidden", "true");
+        proofFrame.src = "";
+        proofImage.src = "";
+        currentGallery = [];
+        document.body.style.overflow = "";
+        if (lastFocused) lastFocused.focus();
+      }
+
+      proofPrev.addEventListener("click", () =>
+        showGalleryImage(currentIndex - 1),
+      );
+      proofNext.addEventListener("click", () =>
+        showGalleryImage(currentIndex + 1),
+      );
+
+      document.querySelectorAll("[data-proof-trigger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const src = btn.getAttribute("data-proof");
+          const title = btn.getAttribute("data-proof-title");
+          const type = btn.getAttribute("data-proof-type") || "pdf";
+          openProofModal(src, title, type);
+        });
+      });
+
+      document.querySelectorAll("[data-proof-close]").forEach((el) => {
+        el.addEventListener("click", closeProofModal);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (proofModal.getAttribute("aria-hidden") !== "false") return;
+        if (e.key === "Escape") {
+          closeProofModal();
+        } else if (e.key === "ArrowLeft" && currentGallery.length > 1) {
+          showGalleryImage(currentIndex - 1);
+        } else if (e.key === "ArrowRight" && currentGallery.length > 1) {
+          showGalleryImage(currentIndex + 1);
+        }
+      });
+    </script>
+  </body>
+</html>

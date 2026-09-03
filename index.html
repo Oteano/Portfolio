@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Joshua Nyandwaki — Mechatronic Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* ===== Proof modal (opens over the current page) — used for the Resume PDF ===== */
+      .proof-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: none;
+      }
+
+      .proof-modal[aria-hidden="false"] {
+        display: block;
+      }
+
+      .proof-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 23, 26, 0.55);
+        backdrop-filter: blur(2px);
+      }
+
+      .proof-modal-panel {
+        position: relative;
+        margin: 3vh auto;
+        width: min(900px, 92vw);
+        height: 90vh;
+        background: var(--paper-raised);
+        border-radius: 2px;
+        border: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(20, 23, 26, 0.25);
+      }
+
+      .proof-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.2rem;
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--ink);
+      }
+
+      .proof-modal-close {
+        background: transparent;
+        border: none;
+        color: var(--ink);
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .proof-modal-close:hover {
+        color: var(--safety);
+      }
+
+      .proof-modal-body {
+        flex: 1 1 auto;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .proof-frame {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: #fff;
+      }
+
+      /* Footer "Resume (PDF)" opens the proof modal, so it's a button
+         styled to look identical to the other footer links */
+      .footer-link-btn {
+        color: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 0.95rem;
+        border: none;
+        border-bottom: 1px solid var(--graphite);
+        background: transparent;
+        padding: 0 0 2px;
+        cursor: pointer;
+      }
+      .footer-link-btn:hover {
+        border-color: var(--paper);
+      }
+
+      /* ===== References ===== */
+      .references-section {
+        padding: 3.5rem 0;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .references-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      .references-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.75rem;
+      }
+
+      .reference-card {
+        border: 1px solid var(--hairline);
+        border-radius: 4px;
+        padding: 1.4rem 1.5rem;
+        background: var(--paper-raised);
+      }
+
+      .reference-card h3 {
+        font-family: var(--font-display, inherit);
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin: 0 0 0.25rem;
+      }
+
+      .reference-card .reference-role {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--safety);
+        margin: 0 0 0.75rem;
+      }
+
+      .reference-card .reference-context {
+        font-size: 0.95rem;
+        color: var(--graphite);
+        line-height: 1.5;
+        margin: 0;
+      }
+
+      .references-note {
+        margin-top: 1.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--graphite);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ NAV ============ -->
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a href="index.html#top" class="nav-brand"></a>
+        <nav class="nav-links" id="navLinks">
+          <a href="index.html#about">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="certifications.html">Certifications</a>
+          <a href="awards.html">Awards</a>
+          <a href="education.html">Education</a>
+          <a href="leadership.html">Leadership</a>
+          <a href="skills.html">Skills</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">
+          Mechatronic &amp; Automation Engineering
+        </p>
+        <h1>Joshua Nyandwaki</h1>
+        <p class="hero-role">
+          Mechatronic Engineer,specialized in Robotics and Automation Systems.
+        </p>
+        <div class="hero-cta">
+          <a href="projects.html" class="btn btn-primary">View projects</a>
+          <a href="index.html#contact" class="btn btn-ghost">Get in touch</a>
+        </div>
+      </div>
+
+      <!-- Signature element: drawing title block, like the info box on an engineering drawing 
+      <div class="title-block">
+        <div class="tb-field">
+          <span class="tb-label">Name</span
+          ><span class="tb-value">Jordan Reyes</span>
+        </div>
+        <div class="tb-field">
+          <span class="tb-label">Discipline</span
+          ><span class="tb-value">Mechanical / Design</span>
+        </div>
+        <div class="tb-field">
+          <span class="tb-label">Based in</span
+          ><span class="tb-value">Your City</span>
+        </div>
+        <div class="tb-field">
+          <span class="tb-label">Status</span
+          ><span class="tb-value">Open to work</span>
+        </div>
+        <div class="tb-field">
+          <span class="tb-label">Rev.</span><span class="tb-value">A</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="dim-divider" aria-hidden="true"><span></span></div>
+    -->
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section" id="about">
+      <p class="section-label"><strong>About</strong></p>
+      <div class="about-layout">
+        <div class="about-sidebar">
+          <figure class="about-photo">
+            <img
+              src="images/profile-photo.jpg"
+              alt="Portrait of Joshua Nyandwaki"
+            />
+            <figcaption>Portrait</figcaption>
+          </figure>
+
+          <ul class="about-facts">
+            <li><span><strong>Focus areas</strong></span>Automation, Robotics, Aerospace and Avionics systems, IoT, SCADA.</li>
+            <li><span><strong>Tools</strong></span>Autocad, TIA Portal, SolidWorks, ROS2, MATLAB, KICAD, Eplan.</li>
+            <li><span><strong>Currently</strong></span>Field Service Engineer</li>
+          </ul>
+        </div>
+
+        <p class="about-text">
+          I'm a Mechatronics Engineer who thrives at the intersection of mechanical systems, electronics, and software. I design, build, and integrate control systems across a wide range of platforms: industrial automation with PLCs and SCADA, robotic systems using ROS, embedded firmware for real-time applications, IoT-connected devices, and AI-driven decision-making tools. My strength lies in taking a system from concept through mechanical design, circuit and sensor integration, and control algorithm development to a fully tested, production-ready solution. I'm drawn to fields where precision, reliability, and safety matter most; from factory automation and robotics to aerospace and avionics systems. I also enjoy solving the kind of cross-disciplinary problems that require fluency in hardware, software, and control theory all at once.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ REFERENCES ============ -->
+    <section class="references-section" id="references">
+      <div class="references-inner">
+        <p class="section-label">References</p>
+        <div class="references-grid">
+          <!-- TODO: replace with real references. Ask permission before listing anyone. -->
+          <div class="reference-card">
+            <h3>Dishon Avisah </h3>
+            <p class="reference-role">Director, SEAD LTD</p>
+            <p class="reference-context">
+              Direct supervisor on the ISM project.
+            </p>
+          </div>
+          <div class="reference-card">
+            <h3>Cyrus Mugo</h3>
+            <p class="reference-role">Director, Synkron International</p>
+            <p class="reference-context">
+               Direct supervisor on the ABB VFD
+              installation project.
+            </p>
+          </div>
+          <div class="reference-card">
+            <h3> Titus Mulembo </h3>
+            <p class="reference-role">University Professor , DeKUT</p>
+            <p class="reference-context">
+              Direct supervisor on the AI based robotic arm research project.
+            </p>
+          </div>
+        </div>
+        <p class="references-note">
+          Full contact details available on request.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT / FOOTER ============ -->
+    <footer class="footer" id="contact">
+      <div class="footer-inner">
+        <h2>Let's talk.</h2>
+        <p>Open to work, new roles, and collaboration.</p>
+        <div class="footer-links">
+          <a href="mailto:you@example.com">nyandwakijoshua2@gmail.com</a>
+          <a href="https://www.linkedin.com/in/joshuanyandwaki/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://github.com/Oteano" target="_blank" rel="noopener">GitHub ↗</a>
+          <button
+            type="button"
+            class="footer-link-btn"
+            data-proof-trigger
+            data-proof="cert/Resume.pdf"
+            data-proof-title="Resume"
+          >
+            Resume (PDF) ↗
+          </button>
+        </div>
+        <p class="footer-meta"></p>
+      </div>
+    </footer>
+
+    <!-- ============ PROOF MODAL (opens on top of this page) ============ -->
+    <div class="proof-modal" id="proofModal" aria-hidden="true">
+      <div class="proof-modal-backdrop" data-proof-close></div>
+      <div
+        class="proof-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="proofModalTitle"
+      >
+        <div class="proof-modal-header">
+          <span id="proofModalTitle">Resume</span>
+          <button
+            type="button"
+            class="proof-modal-close"
+            data-proof-close
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="proof-modal-body">
+          <iframe
+            id="proofFrame"
+            class="proof-frame"
+            src=""
+            title="Resume PDF"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      // ---- Resume PDF modal (opens on top of the current page, not a new tab) ----
+      const proofModal = document.getElementById("proofModal");
+      const proofFrame = document.getElementById("proofFrame");
+      const proofTitle = document.getElementById("proofModalTitle");
+      let lastFocused = null;
+
+      function openProofModal(src, title) {
+        lastFocused = document.activeElement;
+        // #view=Fit tells the browser's built-in PDF viewer to open fit-to-page
+        proofFrame.src = encodeURI(src) + "#view=Fit";
+        proofTitle.textContent = title || "Resume";
+        proofModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeProofModal() {
+        proofModal.setAttribute("aria-hidden", "true");
+        proofFrame.src = "";
+        document.body.style.overflow = "";
+        if (lastFocused) lastFocused.focus();
+      }
+
+      document.querySelectorAll("[data-proof-trigger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const src = btn.getAttribute("data-proof");
+          const title = btn.getAttribute("data-proof-title");
+          openProofModal(src, title);
+        });
+      });
+
+      document.querySelectorAll("[data-proof-close]").forEach((el) => {
+        el.addEventListener("click", closeProofModal);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          proofModal.getAttribute("aria-hidden") === "false"
+        ) {
+          closeProofModal();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Awards &amp; Achievements — joshua nyandwaki</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* ===== Award rows (accordion, clearly demarcated) ===== */
+      .award-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+        border-top: none;
+      }
+
+      .award-row {
+        position: relative;
+        border: 1px solid var(--hairline);
+        border-left: 3px solid var(--safety); /* signature accent = clear demarcation between awards */
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--paper-raised);
+        scroll-margin-top: 100px;
+      }
+
+      .award-row-header {
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.1rem 1.4rem;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        color: inherit;
+        font-family: var(--font-body);
+      }
+
+      .award-row[data-open="true"] .award-row-header {
+        display: none;
+      }
+
+      .award-year-badge {
+        flex: 0 0 auto;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        padding: 0.3rem 0.65rem;
+        border-radius: 2px;
+        border: 1px solid var(--safety);
+        color: var(--safety);
+        white-space: nowrap;
+        margin-top: 0.1rem;
+      }
+
+      .award-row-title {
+        flex: 1 1 auto;
+      }
+
+      .award-row-title h3 {
+        margin: 0 0 0.25rem 0;
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        letter-spacing: 0.01em;
+        color: var(--ink);
+      }
+
+      .award-row-sub {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--graphite);
+      }
+
+      .award-row-toggle {
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 1px solid var(--hairline);
+        color: var(--ink);
+        font-size: 1.2rem;
+        line-height: 1;
+        transition: transform 0.25s ease;
+        margin-top: 0.1rem;
+      }
+
+      .award-row[data-open="true"] {
+        border-left-color: var(--safety);
+        box-shadow: -1px 0 0 var(--safety);
+      }
+
+      .award-row-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.3s ease;
+      }
+
+      .award-row[data-open="true"] .award-row-panel {
+        grid-template-rows: 1fr;
+      }
+
+      .award-row-panel-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      /* ===== Expanded card content (matches reference layout) ===== */
+      .award-row-panel-inner-content {
+        padding: 1.6rem 1.4rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      @media (max-width: 720px) {
+        .award-row-panel-inner-content {
+          grid-template-columns: 1fr;
+        }
+        .award-panel-close {
+          justify-self: flex-end;
+          order: -1;
+        }
+      }
+
+      /* Left column: mini heading (badge + title) above the big proof trigger */
+      .award-proof-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .award-proof-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .award-proof-trigger {
+        flex: 1 1 auto;
+        min-height: 260px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        border: 1.5px dashed var(--hairline);
+        border-radius: 16px;
+        background: repeating-linear-gradient(
+          135deg,
+          var(--paper),
+          var(--paper) 10px,
+          var(--paper-raised) 10px,
+          var(--paper-raised) 11px
+        );
+        color: var(--graphite);
+        font-family: var(--font-body);
+        font-size: 1.05rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+        padding: 1.5rem;
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .award-proof-trigger svg {
+        width: 34px;
+        height: 34px;
+        stroke: var(--graphite);
+        transition:
+          stroke 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .award-proof-trigger:hover {
+        background: var(--paper);
+        border-color: var(--safety);
+        border-style: solid;
+        color: var(--ink);
+        transform: translateY(-2px);
+      }
+
+      .award-proof-trigger:hover svg {
+        stroke: var(--safety);
+        transform: translateY(-2px);
+      }
+
+      .award-proof-trigger .award-proof-hint {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: var(--graphite);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      /* Center close button, floating in the gutter between the two columns */
+      .award-panel-close {
+        align-self: start;
+        justify-self: center;
+        margin-top: 0.35rem;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 1px solid var(--blueline);
+        color: var(--blueline);
+        background: transparent;
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .award-panel-close:hover {
+        background: var(--blueline);
+        color: var(--paper);
+      }
+
+      /* Right column: summary + gallery + actions */
+      .award-details-col {
+        min-width: 0;
+      }
+
+      .award-details-col h4 {
+        margin: 0 0 0.5rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--graphite);
+      }
+
+      .award-details-col > p {
+        margin: 0 0 1.2rem 0;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+
+      /* Scrollable image gallery — add as many .award-gallery-item blocks as you like */
+      .award-gallery {
+        margin-bottom: 1.2rem;
+        min-width: 0;
+      }
+
+      .award-gallery-track {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        min-width: 0;
+      }
+
+      .award-gallery-track::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .award-gallery-track::-webkit-scrollbar-thumb {
+        background: var(--hairline);
+        border-radius: 3px;
+      }
+
+      .award-gallery-item {
+        flex: 0 0 calc(50% - 0.375rem);
+        min-width: 140px;
+        aspect-ratio: 4 / 3.4;
+        border: 1px solid var(--hairline);
+        overflow: hidden;
+        background: var(--paper);
+        scroll-snap-align: start;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-in;
+        transition: border-color 0.2s ease;
+      }
+
+      .award-gallery-item:not(.no-image):hover {
+        border-color: var(--blueline);
+      }
+
+      .award-gallery-item.no-image {
+        cursor: default;
+      }
+
+      .award-gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .award-gallery-item.no-image::before {
+        content: "Add photo";
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--graphite);
+      }
+
+      .award-gallery-item.no-image img {
+        display: none;
+      }
+
+      .award-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 1.2rem;
+      }
+
+      .award-actions button {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        padding: 0.65rem 1.1rem;
+        border-radius: 2px;
+        border: 1px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .award-actions button:hover {
+        border-color: var(--blueline);
+        color: var(--blueline);
+      }
+
+      .award-actions button[data-copy-link].is-copied {
+        border-color: var(--safety);
+        color: var(--safety);
+      }
+
+      /* ===== Proof modal — opens over the current page ===== */
+      /* Handles both PDF proofs (fit-to-page) and image proofs (scrollable) */
+      .proof-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: none;
+      }
+
+      .proof-modal[aria-hidden="false"] {
+        display: block;
+      }
+
+      .proof-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 23, 26, 0.55);
+        backdrop-filter: blur(2px);
+      }
+
+      .proof-modal-panel {
+        position: relative;
+        margin: 3vh auto;
+        width: min(900px, 92vw);
+        height: 90vh;
+        background: var(--paper-raised);
+        border-radius: 2px;
+        border: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(20, 23, 26, 0.25);
+      }
+
+      .proof-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.2rem;
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--ink);
+      }
+
+      .proof-modal-close {
+        background: transparent;
+        border: none;
+        color: var(--ink);
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .proof-modal-close:hover {
+        color: var(--safety);
+      }
+
+      .proof-modal-body {
+        flex: 1 1 auto;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .proof-frame {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: #fff;
+      }
+
+      .proof-image-wrap {
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background: var(--paper);
+        display: flex;
+        justify-content: center;
+        position: relative;
+      }
+
+      .proof-image-wrap img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .proof-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--hairline);
+        background: var(--paper-raised);
+        color: var(--ink);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(20, 23, 26, 0.18);
+      }
+
+      .proof-nav:hover {
+        border-color: var(--blueline);
+        color: var(--blueline);
+      }
+
+      .proof-nav-prev {
+        left: 14px;
+      }
+
+      .proof-nav-next {
+        right: 14px;
+      }
+
+      .proof-nav[hidden] {
+        display: none;
+      }
+
+      .proof-counter {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--paper);
+        background: rgba(20, 23, 26, 0.65);
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+      }
+
+      .proof-counter[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ NAV ============ -->
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a href="index.html#top" class="nav-brand"></a>
+        <nav class="nav-links" id="navLinks">
+          <a href="index.html#about">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="certifications.html">Certifications</a>
+          <a href="awards.html">Awards</a>
+          <a href="education.html">Education</a>
+          <a href="leadership.html">Leadership</a>
+          <a href="skills.html">Skills</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ PAGE HEADER ============ -->
+    <div class="page-header">
+      <p class="section-label"></p>
+      <h1>Awards &amp; Achievements</h1>
+      <p>Recognition, competition placements, and milestones worth noting.</p>
+    </div>
+
+    <!--<div class="dim-divider" aria-hidden="true"><span></span></div>-->
+
+    <!-- ============ AWARDS ============ -->
+    <section class="section">
+      <div class="award-list">
+        <!-- Award 1 -->
+        <article class="award-row" data-open="false" id="award-marverick-2025">
+          <button
+            class="award-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="award-year-badge">2025</span>
+            <span class="award-row-title">
+              <h3>Marverick Award</h3>
+              <span class="award-row-sub">Adaptis · 2025</span>
+            </span>
+            <span class="award-row-toggle">+</span>
+          </button>
+          <div class="award-row-panel">
+            <div class="award-row-panel-inner">
+              <div class="award-row-panel-inner-content">
+                <div class="award-proof-col">
+                  <div class="award-proof-heading">
+                    <span class="award-year-badge">2025</span>
+                    <span class="award-row-title">
+                      <h3>Marverick Award</h3>
+                      <span class="award-row-sub">Adaptis · 2025</span>
+                    </span>
+                  </div>
+                  <!-- Big click target — opens the same fit-to-page / scrollable overlay as the modal below -->
+                  <button
+                    type="button"
+                    class="award-proof-trigger"
+                    data-proof-trigger
+                    data-proof="images/Marverick.jpg"
+                    data-proof-type="image"
+                    data-proof-title="Marverick Award — Proof"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    View proof
+                    <span class="award-proof-hint"></span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="award-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="award-details-col">
+                  <h4>Summary</h4>
+                  <p>
+                    Recognizing the employee who consistently exceeds
+                    expectations and embodies the Adaptis culture of "Above and
+                    Beyond", Always.
+                  </p>
+
+                  <!-- Scrollable photo gallery — add more .award-gallery-item blocks for more photos -->
+                  <div class="award-gallery">
+                    <div class="award-gallery-track">
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/Marverick1.jpg"
+                          alt="Marverick Award photo 1"
+                        />
+                      </div>
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/Marverick2.jpg"
+                          alt="Marverick Award photo 2"
+                        />
+                      </div>
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/Marverick3.jpg"
+                          alt="Marverick Award photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/Marverick4.jpg"
+                          alt="Marverick Award photo 3"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="award-actions">
+                    <button type="button" data-copy-link>
+                      Copy link to this award
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Award 2 -->
+        <article
+          class="award-row"
+          data-open="false"
+          id="award-ieee-ras-idea-2025"
+        >
+          <button
+            class="award-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="award-year-badge">2025</span>
+            <span class="award-row-title">
+              <h3>
+                IEEE Robotics and Automation Certificate of IDEA Recognition
+              </h3>
+              <span class="award-row-sub">IEEE RAS · 2025</span>
+            </span>
+            <span class="award-row-toggle">+</span>
+          </button>
+          <div class="award-row-panel">
+            <div class="award-row-panel-inner">
+              <div class="award-row-panel-inner-content">
+                <div class="award-proof-col">
+                  <div class="award-proof-heading">
+                    <span class="award-year-badge">2025</span>
+                    <span class="award-row-title">
+                      <h3>
+                        IEEE Robotics and Automation Certificate of IDEA
+                        Recognition
+                      </h3>
+                      <span class="award-row-sub">IEEE RAS · 2025</span>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="award-proof-trigger"
+                    data-proof-trigger
+                    data-proof="images/RAS.png"
+                    data-proof-type="image"
+                    data-proof-title="IEEE RAS IDEA Recognition — Proof"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    View proof
+                    <span class="award-proof-hint"></span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="award-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="award-details-col">
+                  <h4>Summary</h4>
+                  <p>
+                    Honoured with a Certificate of Recognition for outstanding
+                    and active contribution to the IEEE Robotics and Automation
+                    Society (RAS) at the global level. The recognition was
+                    awarded in acknowledgement of my significant technical
+                    contributions, leadership, and sustained efforts toward
+                    advancing the robotics and automation community and
+                    promoting the growth of the Society’s global initiatives.
+                  </p>
+
+                  <div class="award-gallery">
+                    <div class="award-gallery-track">
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS1.jpeg"
+                          alt="IEEE RAS recognition photo 1"
+                        />
+                      </div>
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS2.jpg"
+                          alt="IEEE RAS recognition photo 2"
+                        />
+                      </div>
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS4.jpg"
+                          alt="IEEE RAS recognition photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS7.jpg"
+                          alt="IEEE RAS recognition photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS3.jpg"
+                          alt="IEEE RAS recognition photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS5.jpg"
+                          alt="IEEE RAS recognition photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/RAS6.jpg"
+                          alt="IEEE RAS recognition photo 3"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="award-actions">
+                    <button type="button" data-copy-link>
+                      Copy link to this award
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Award 3 -->
+        <article
+          class="award-row"
+          data-open="false"
+          id="award-worldskills-gold-2024"
+        >
+          <button
+            class="award-row-header"
+            aria-expanded="false"
+            data-row-toggle
+          >
+            <span class="award-year-badge">2024</span>
+            <span class="award-row-title">
+              <h3>Gold Medalist</h3>
+              <span class="award-row-sub"
+                >Kenyan National WorldSkills · 2024</span
+              >
+            </span>
+            <span class="award-row-toggle">+</span>
+          </button>
+          <div class="award-row-panel">
+            <div class="award-row-panel-inner">
+              <div class="award-row-panel-inner-content">
+                <div class="award-proof-col">
+                  <div class="award-proof-heading">
+                    <span class="award-year-badge">2024</span>
+                    <span class="award-row-title">
+                      <h3>Gold Medalist</h3>
+                      <span class="award-row-sub"
+                        >Kenyan National WorldSkills · 2024</span
+                      >
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="award-proof-trigger"
+                    data-proof-trigger
+                    data-proof="cert/World Skills.pdf"
+                    data-proof-type="pdf"
+                    data-proof-title="WorldSkills Gold Medal — Proof"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    View proof
+                    <span class="award-proof-hint"></span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="award-panel-close"
+                  data-row-toggle
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+                <div class="award-details-col">
+                  <h4>Summary</h4>
+                  <p>
+                    Secured first place in the Kenya National WorldSkills
+                    Competition in Industrial Automation and Mechatronics,
+                    demonstrating excellence in the design, programming,
+                    integration, and troubleshooting of advanced automation and
+                    mechatronic systems.
+                  </p>
+
+                  <div class="award-gallery">
+                    <div class="award-gallery-track">
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images/Worldskills1.JPG"
+                          alt="WorldSkills Gold Medal photo 1"
+                        />
+                      </div>
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/worldskills 0.JPG"
+                          alt="WorldSkills Gold Medal photo 2"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images/Worldskills2.JPG"
+                          alt="WorldSkills Gold Medal photo 2"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/worldskills6.JPG"
+                          alt="WorldSkills Gold Medal photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/worldskills4.JPG"
+                          alt="WorldSkills Gold Medal photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/worldskills5.JPG"
+                          alt="WorldSkills Gold Medal photo 3"
+                        />
+                      </div>
+
+                      <div class="award-gallery-item no-image">
+                        <img
+                          src="images2/Worldskills3.JPG"
+                          alt="WorldSkills Gold Medal photo 3"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="award-actions">
+                    <button type="button" data-copy-link>
+                      Copy link to this award
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ PROOF MODAL (opens on top of this page) ============ -->
+    <!-- PDFs open fit-to-page via #view=Fit; images are shown in a scrollable viewer -->
+    <div class="proof-modal" id="proofModal" aria-hidden="true">
+      <div class="proof-modal-backdrop" data-proof-close></div>
+      <div
+        class="proof-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="proofModalTitle"
+      >
+        <div class="proof-modal-header">
+          <span id="proofModalTitle">Proof</span>
+          <button
+            type="button"
+            class="proof-modal-close"
+            data-proof-close
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="proof-modal-body">
+          <iframe
+            id="proofFrame"
+            class="proof-frame"
+            src=""
+            title="Award proof document"
+          ></iframe>
+          <div
+            id="proofImageWrap"
+            class="proof-image-wrap"
+            style="display: none"
+          >
+            <img id="proofImage" src="" alt="" />
+            <button
+              type="button"
+              class="proof-nav proof-nav-prev"
+              id="proofPrev"
+              aria-label="Previous photo"
+              hidden
+            >
+              &#8249;
+            </button>
+            <button
+              type="button"
+              class="proof-nav proof-nav-next"
+              id="proofNext"
+              aria-label="Next photo"
+              hidden
+            >
+              &#8250;
+            </button>
+            <span class="proof-counter" id="proofCounter" hidden></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CONTACT / FOOTER ============ -->
+    <footer class="footer" id="contact">
+      <div class="footer-inner">
+        <h2>Let's talk.</h2>
+        <p>Open to work, new roles, and collaboration.</p>
+        <div class="footer-links">
+          <a href="mailto:you@example.com">nyandwakijoshua2@gmail.com</a>
+          <a
+            href="https://www.linkedin.com/in/joshuanyandwaki/"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn ↗</a
+          >
+          <a href="https://github.com/Oteano" target="_blank" rel="noopener"
+            >GitHub ↗</a
+          >
+          <a href="Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a>
+        </div>
+        <p class="footer-meta"></p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+      // ---- Award row accordion (with shareable deep links) ----
+      function openAward(row, { scroll = false } = {}) {
+        const btn = row.querySelector("[data-row-toggle]");
+        row.setAttribute("data-open", "true");
+        btn.setAttribute("aria-expanded", "true");
+        history.replaceState(null, "", "#" + row.id);
+        if (scroll) {
+          requestAnimationFrame(() => {
+            row.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+      }
+
+      function closeAward(row) {
+        const btn = row.querySelector("[data-row-toggle]");
+        row.setAttribute("data-open", "false");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      document.querySelectorAll("[data-row-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = btn.closest(".award-row");
+          const isOpen = row.getAttribute("data-open") === "true";
+          if (isOpen) {
+            closeAward(row);
+            if (location.hash === "#" + row.id) {
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+            }
+          } else {
+            openAward(row);
+          }
+        });
+      });
+
+      // ---- Fallback styling for gallery photos that aren't uploaded yet ----
+      document.querySelectorAll(".award-gallery-item img").forEach((img) => {
+        const markLoaded = () => {
+          img.closest(".award-gallery-item").classList.remove("no-image");
+        };
+        const markMissing = () => {
+          img.closest(".award-gallery-item").classList.add("no-image");
+        };
+
+        img.addEventListener("error", markMissing);
+        img.addEventListener("load", markLoaded);
+
+        // If the browser already loaded this image from cache before this
+        // script ran, the "load" event above will never fire — check for
+        // that case directly so cached images don't stay hidden.
+        if (img.complete) {
+          if (img.naturalWidth > 0) {
+            markLoaded();
+          } else {
+            markMissing();
+          }
+        }
+      });
+
+      // ---- Gallery photos open in the same overlay as the "View proof" card, and you can
+      //      browse through every photo in that award's gallery without closing the overlay ----
+      document.querySelectorAll(".award-gallery-track").forEach((track) => {
+        const items = Array.from(track.querySelectorAll(".award-gallery-item"));
+        items.forEach((item) => {
+          item.addEventListener("click", () => {
+            if (item.classList.contains("no-image")) return; // placeholder, nothing to show yet
+            const row = item.closest(".award-row");
+            const rowTitle =
+              row?.querySelector(".award-row-title h3")?.textContent.trim() ||
+              "Photo";
+            const gallery = items
+              .filter((i) => !i.classList.contains("no-image"))
+              .map((i) => ({
+                src: i.querySelector("img").getAttribute("src"),
+                alt: i.querySelector("img").getAttribute("alt") || rowTitle,
+              }));
+            const startIndex = gallery.findIndex(
+              (g) => g.src === item.querySelector("img").getAttribute("src"),
+            );
+            openProofModal(
+              null,
+              rowTitle,
+              "image",
+              gallery,
+              Math.max(startIndex, 0),
+            );
+          });
+        });
+      });
+
+      // ---- Copy a direct link to a specific award (for pasting in a CV) ----
+      document.querySelectorAll("[data-copy-link]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest(".award-row");
+          const url = location.origin + location.pathname + "#" + row.id;
+          try {
+            await navigator.clipboard.writeText(url);
+          } catch (e) {
+            window.prompt("Copy this link:", url);
+            return;
+          }
+          const original = btn.textContent;
+          btn.textContent = "Link copied ✓";
+          btn.classList.add("is-copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("is-copied");
+          }, 1800);
+        });
+      });
+
+      // ---- Proof modal (opens on top of the current page) ----
+      // Handles PDFs (fit-to-page) and photo galleries (scrollable, with prev/next) in the same modal.
+      const proofModal = document.getElementById("proofModal");
+      const proofFrame = document.getElementById("proofFrame");
+      const proofImageWrap = document.getElementById("proofImageWrap");
+      const proofImage = document.getElementById("proofImage");
+      const proofTitle = document.getElementById("proofModalTitle");
+      const proofPrev = document.getElementById("proofPrev");
+      const proofNext = document.getElementById("proofNext");
+      const proofCounter = document.getElementById("proofCounter");
+      let lastFocused = null;
+      let currentGallery = [];
+      let currentIndex = 0;
+
+      function showGalleryImage(index) {
+        if (!currentGallery.length) return;
+        currentIndex = (index + currentGallery.length) % currentGallery.length;
+        const item = currentGallery[currentIndex];
+        proofImage.src = encodeURI(item.src);
+        proofImage.alt = item.alt || "Award proof";
+
+        const multiple = currentGallery.length > 1;
+        proofPrev.hidden = !multiple;
+        proofNext.hidden = !multiple;
+        proofCounter.hidden = !multiple;
+        if (multiple) {
+          proofCounter.textContent = `${currentIndex + 1} / ${currentGallery.length}`;
+        }
+      }
+
+      function openProofModal(src, title, type, galleryImages, startIndex) {
+        lastFocused = document.activeElement;
+        proofTitle.textContent = title || "Proof";
+
+        if (type === "pdf") {
+          // #view=Fit makes the browser's built-in PDF viewer open fit-to-page
+          proofFrame.src = encodeURI(src) + "#view=Fit";
+          proofFrame.style.display = "block";
+          proofImageWrap.style.display = "none";
+          proofImage.src = "";
+          currentGallery = [];
+        } else {
+          currentGallery =
+            galleryImages && galleryImages.length
+              ? galleryImages
+              : [{ src, alt: title }];
+          proofImageWrap.style.display = "flex";
+          proofFrame.style.display = "none";
+          proofFrame.src = "";
+          showGalleryImage(startIndex || 0);
+        }
+
+        proofModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeProofModal() {
+        proofModal.setAttribute("aria-hidden", "true");
+        proofFrame.src = "";
+        proofImage.src = "";
+        currentGallery = [];
+        document.body.style.overflow = "";
+        if (lastFocused) lastFocused.focus();
+      }
+
+      proofPrev.addEventListener("click", () =>
+        showGalleryImage(currentIndex - 1),
+      );
+      proofNext.addEventListener("click", () =>
+        showGalleryImage(currentIndex + 1),
+      );
+
+      document.querySelectorAll("[data-proof-trigger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const src = btn.getAttribute("data-proof");
+          const title = btn.getAttribute("data-proof-title");
+          const type = btn.getAttribute("data-proof-type") || "pdf";
+          openProofModal(src, title, type);
+        });
+      });
+
+      document.querySelectorAll("[data-proof-close]").forEach((el) => {
+        el.addEventListener("click", closeProofModal);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (proofModal.getAttribute("aria-hidden") !== "false") return;
+        if (e.key === "Escape") {
+          closeProofModal();
+        } else if (e.key === "ArrowLeft" && currentGallery.length > 1) {
+          showGalleryImage(currentIndex - 1);
+        } else if (e.key === "ArrowRight" && currentGallery.length > 1) {
+          showGalleryImage(currentIndex + 1);
+        }
+      });
+
+      // ---- Open the right award automatically when the page loads via a deep link ----
+      function openFromHash() {
+        const id = location.hash.slice(1);
+        if (!id) return;
+        const row = document.getElementById(id);
+        if (row && row.classList.contains("award-row")) {
+          openAward(row, { scroll: true });
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", openFromHash);
+      window.addEventListener("hashchange", openFromHash);
+    </script>
+  </body>
+</html>

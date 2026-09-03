@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skills — Joshua Nyandwaki</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* ===== Skills spec sheet (page-specific) ===== */
+      .skill-sheet {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .skill-panel {
+        background: var(--paper-raised);
+        border-top: 2px solid var(--ink);
+        border-bottom: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        transition: border-top-color 0.2s ease;
+      }
+
+      .skill-panel:hover {
+        border-top-color: var(--blueline);
+      }
+
+      .skill-panel-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.9rem 1.1rem 0.7rem;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .skill-panel-head h4 {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        color: var(--ink);
+      }
+
+      .skill-count {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--blueline);
+        white-space: nowrap;
+      }
+
+      .skill-rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .skill-rows li {
+        position: relative;
+        padding: 0.65rem 1.1rem 0.65rem 1.7rem;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 0.92rem;
+        color: var(--ink);
+        line-height: 1.4;
+      }
+
+      .skill-rows li:last-child {
+        border-bottom: none;
+      }
+
+      .skill-rows li::before {
+        content: "";
+        position: absolute;
+        left: 1.1rem;
+        top: 0.95rem;
+        width: 7px;
+        height: 2px;
+        background: var(--blueline);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ NAV ============ -->
+    <header class="nav" id="top">
+      <div class="nav-inner">
+        <a href="index.html#top" class="nav-brand"></a>
+        <nav class="nav-links" id="navLinks">
+          <a href="index.html#about">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="certifications.html">Certifications</a>
+          <a href="awards.html">Awards</a>
+          <a href="education.html">Education</a>
+          <a href="leadership.html">Leadership</a>
+          <a href="skills.html">Skills</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ PAGE HEADER ============ -->
+    <div class="page-header">
+      <!--<p class="section-label">Skills</p>-->
+      <h1>Skills</h1>
+      <p>Tools and areas I work in day to day, grouped by category.</p>
+    </div>
+
+    <!--<div class="dim-divider" aria-hidden="true"><span></span></div>-->
+
+    <!-- ============ SKILLS ============ -->
+    <section class="section">
+      <div class="skill-sheet">
+        <article class="skill-panel">
+          <header class="skill-panel-head">
+            <h4>Automation &amp; Robotics</h4>
+            <span class="skill-count"></span>
+          </header>
+          <ul class="skill-rows">
+            <li>PLC programming</li>
+            <li>Robot Operating System</li>
+            <li>Electrical wiring</li>
+            <li>Variable Frequency Drives (VFD) implementation</li>
+            <li>SCADA automation</li>
+            <li>Pneumatics & hydraulics</li>
+            <li>Electric motor control</li>
+            <li>Electrical panel design & wiring</li>
+            <li>Electrical troubleshooting</li>
+          </ul>
+        </article>
+
+        <article class="skill-panel">
+          <header class="skill-panel-head">
+            <h4>CAD &amp; Simulation</h4>
+            <span class="skill-count"></span>
+          </header>
+          <ul class="skill-rows">
+            <li>SolidWorks</li>
+            <li>Fusion 360</li>
+            <li>Siemens NX</li>
+            <li>AutoCAD</li>
+          </ul>
+        </article>
+
+        <article class="skill-panel">
+          <header class="skill-panel-head">
+            <h4>Programming</h4>
+            <span class="skill-count"></span>
+          </header>
+          <ul class="skill-rows">
+            <li>Python</li>
+            <li>PLC programming</li>
+            <li>MATLAB</li>
+            <li>C++</li>
+            <li>Embedded systems</li>
+            <li>Assembly</li>
+            <li>Web development</li>
+          </ul>
+        </article>
+
+        <article class="skill-panel">
+          <header class="skill-panel-head">
+            <h4>Electronics</h4>
+            <span class="skill-count"></span>
+          </header>
+          <ul class="skill-rows">
+            <li>Circuit Design & PCB</li>
+            <li>Analog Electronics</li>
+            <li>Digital Electronics</li>
+            <li>Power Electronics</li>
+            <li>Prototyping</li>
+          </ul>
+        </article>
+
+        <article class="skill-panel">
+          <header class="skill-panel-head">
+            <h4>Manufacturing</h4>
+            <span class="skill-count"></span>
+          </header>
+          <ul class="skill-rows">
+            <li>3D printing</li>
+            <li>CNC</li>
+            <li>Welding</li>
+            <li>Sheet metal</li>
+          </ul>
+        </article>
+
+        <article class="skill-panel">
+          <header class="skill-panel-head">
+            <h4>Other</h4>
+            <span class="skill-count"></span>
+          </header>
+          <ul class="skill-rows">
+            <li>Technical writing</li>
+            <li>Project management</li>
+            <li>Testing &amp; validation</li>
+            <li>Auditing</li>
+            <li>Engineering Product Design</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT / FOOTER ============ -->
+    <footer class="footer" id="contact">
+      <div class="footer-inner">
+        <h2>Let's talk.</h2>
+        <p>Open to work, new roles, and collaboration.</p>
+        <div class="footer-links">
+          <a href="mailto:you@example.com">nyandwakijoshua2@gmail.com</a>
+          <a
+            href="https://www.linkedin.com/in/joshuanyandwaki/"
+            target="_blank"
+            rel="noopener"
+            >LinkedIn ↗</a
+          >
+          <a href="https://github.com/Oteano" target="_blank" rel="noopener"
+            >GitHub ↗</a
+          >
+          <a href="Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a>
+        </div>
+        <p class="footer-meta"></p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
